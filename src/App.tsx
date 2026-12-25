@@ -115,6 +115,7 @@ export function App() {
         <RandomizerPage
           config={config}
           snowPaused={snowPaused}
+          onChangeConfig={handleConfigChange}
           onToggleSnow={() => setSnowPaused((p) => !p)}
           onToggleSound={() =>
             handleConfigChange({ ...config, soundEnabled: !config.soundEnabled })

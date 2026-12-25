@@ -20,10 +20,12 @@ import { formatPairLabel } from '../utils/storage';
 import { playFanfare, playRevealChime, playTick } from '../utils/sound';
 import { CelebrationBurst } from '../components/CelebrationBurst';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ParticipantsBar } from '../components/ParticipantsBar';
 
 interface RandomizerPageProps {
   config: RandomizerConfig;
   snowPaused: boolean;
+  onChangeConfig: (next: RandomizerConfig) => void;
   onToggleSnow: () => void;
   onToggleSound: () => void;
   onOpenSetup: () => void;
@@ -33,6 +35,7 @@ interface RandomizerPageProps {
 export function RandomizerPage({
   config,
   snowPaused,
+  onChangeConfig,
   onToggleSnow,
   onToggleSound,
   onOpenSetup,
@@ -375,6 +378,13 @@ export function RandomizerPage({
               </button>
             </div>
           </div>
+
+          <ParticipantsBar
+            config={config}
+            participants={participants}
+            onChangeConfig={onChangeConfig}
+            onToast={onToast}
+          />
 
           {roundError && (
             <div className="alert-banner error" role="alert">

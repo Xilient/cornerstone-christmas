@@ -367,6 +367,153 @@ textarea {
   box-shadow: 0 4px 18px rgba(155, 28, 42, 0.5), inset 0 1px 0 rgba(255, 240, 200, 0.35);
 }
 
+/* Home Page Participants Quick Bar */
+.participants-bar {
+  background: rgba(7, 26, 19, 0.8);
+  border: 1px solid var(--gold-border);
+  border-radius: 20px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 243, 201, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+.participants-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.participants-mode-pills {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(5, 18, 13, 0.86);
+  border: 1px solid rgba(223, 177, 82, 0.3);
+  gap: 3px;
+}
+
+.participants-mode-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.participants-mode-btn:hover {
+  color: var(--gold-light);
+}
+
+.participants-mode-btn[aria-pressed='true'] {
+  background: rgba(223, 177, 82, 0.2);
+  color: var(--gold-light);
+  box-shadow: inset 0 0 0 1px rgba(247, 218, 138, 0.48);
+}
+
+.participants-inline-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 210px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.compact-num-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compact-num-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold-light);
+}
+
+.text-input.compact-input {
+  width: 78px;
+  min-width: 78px;
+  min-height: 44px;
+  padding: 6px 10px;
+  text-align: center;
+}
+
+.range-dash {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  padding: 0 2px;
+}
+
+.quick-name-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 380px;
+  min-width: 200px;
+}
+
+.compact-name-input {
+  min-height: 44px;
+  padding: 6px 12px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.compact-add-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.participants-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.participants-count-badge {
+  white-space: nowrap;
+}
+
+.compact-toggle-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.86rem;
+  white-space: nowrap;
+}
+
+.participants-drawer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(223, 177, 82, 0.22);
+}
+
+.participants-textarea {
+  min-height: 108px;
+}
+
+.participants-drawer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 /* Error Banner */
 .alert-banner {
   display: flex;
@@ -1468,6 +1615,29 @@ dialog.festive-dialog p {
 @media (max-width: 780px) {
   .page-shell {
     padding: 54px 14px 28px;
+  }
+
+  .participants-bar-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .participants-mode-pills {
+    align-self: center;
+  }
+
+  .participants-inline-controls {
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .quick-name-form {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .participants-bar-actions {
+    justify-content: space-between;
   }
 
   .stage-trio {
