@@ -7,7 +7,6 @@ import {
   Ban,
   CheckCircle2,
   Download,
-  Hash,
   Link2,
   Plus,
   RotateCcw,
@@ -15,12 +14,9 @@ import {
   Sparkles,
   Trash2,
   Upload,
-  Users,
-  X,
 } from 'lucide-react';
 import {
   DEFAULT_CONFIG,
-  SAMPLE_NAMES,
   type ForbiddenRule,
   type PairResult,
   type RandomizerConfig,
@@ -55,10 +51,6 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
   const [ruleBidirectional, setRuleBidirectional] = useState<boolean>(true);
   const [groupSelection, setGroupSelection] = useState<Set<string>>(new Set());
 
-  const [customNumInput, setCustomNumInput] = useState('');
-  const [singleNameInput, setSingleNameInput] = useState('');
-  const [bulkNamesText, setBulkNamesText] = useState(() => config.names.join('\n'));
-
   const [previewPairs, setPreviewPairs] = useState<PairResult[] | null>(null);
   const [previewStatus, setPreviewStatus] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
@@ -67,16 +59,6 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const fmt = (label: string) => formatPairLabel(label, config.participantMode);
-
-  // Full number range chips (so excluded numbers can be toggled back on)
-  const rangeNumbers = useMemo(() => {
-    const start = Math.floor(Math.min(config.numberRange.start, config.numberRange.end));
-    const end = Math.floor(Math.max(config.numberRange.start, config.numberRange.end));
-    if (end - start > 100) return [];
-    const list: number[] = [];
-    for (let i = start; i <= end; i++) list.push(i);
-    return list;
-  }, [config.numberRange.start, config.numberRange.end]);
 
   const selectedA = participants.includes(ruleA) ? ruleA : participants[0] ?? '';
   const selectedB =
@@ -89,75 +71,6 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
     setPreviewPairs(null);
     setPreviewStatus(null);
     setPreviewError(null);
-  };
-
-  const toggleNumberExcluded = (n: number) => {
-    const set = new Set(config.numberRange.excluded);
-    if (set.has(n)) set.delete(n);
-    else set.add(n);
-    update({
-      numberRange: {
-        ...config.numberRange,
-        excluded: Array.from(set).sort((a, b) => a - b),
-      },
-    });
-  };
-
-  const addCustomNumber = () => {
-    const cleaned = customNumInput.trim();
-    if (!cleaned) return;
-    if (config.numberRange.customNumbers.includes(cleaned)) {
-      onToast(`"${cleaned}" is already in the list.`);
-      return;
-    }
-    update({
-      numberRange: {
-        ...config.numberRange,
-        customNumbers: [...config.numberRange.customNumbers, cleaned],
-      },
-    });
-    setCustomNumInput('');
-  };
-
-  const removeCustomNumber = (val: string) => {
-    update({
-      numberRange: {
-        ...config.numberRange,
-        customNumbers: config.numberRange.customNumbers.filter((x) => x !== val),
-      },
-    });
-  };
-
-  const applyBulkNames = (text: string) => {
-    setBulkNamesText(text);
-    const parsed = Array.from(
-      new Set(
-        text
-          .split(/[\n,;]+/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-      )
-    );
-    update({ names: parsed });
-  };
-
-  const addSingleName = () => {
-    const cleaned = singleNameInput.trim();
-    if (!cleaned) return;
-    if (config.names.includes(cleaned)) {
-      onToast(`"${cleaned}" is already in the list.`);
-      return;
-    }
-    const nextNames = [...config.names, cleaned];
-    setBulkNamesText(nextNames.join('\n'));
-    update({ names: nextNames });
-    setSingleNameInput('');
-  };
-
-  const removeName = (name: string) => {
-    const nextNames = config.names.filter((n) => n !== name);
-    setBulkNamesText(nextNames.join('\n'));
-    update({ names: nextNames });
   };
 
   const ruleExists = (existing: ForbiddenRule[], a: string, b: string, bidir: boolean) => {
@@ -281,7 +194,6 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
         const parsed = JSON.parse(String(reader.result));
         const sanitized = sanitizeConfig(parsed);
         onChangeConfig(sanitized);
-        setBulkNamesText(sanitized.names.join('\n'));
         onToast('Imported setup successfully!');
       } catch {
         onToast('Invalid JSON file. Could not import.');
@@ -310,7 +222,7 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
         <div>
           <h1>Christmas Randomizer Setup</h1>
           <p>
-            Configure participants, pairing style, and secret &ldquo;cannot pair&rdquo; rules. Nothing about your rules is shown on the main screen.
+            Configure pairing style and secret &ldquo;cannot pair&rdquo; rules using the participants from the main page. Nothing about your rules is shown on the main screen.
           </p>
         </div>
       </header>
@@ -421,212 +333,7 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
           )}
         </section>
 
-        {/* Card 2: Participants */}
-        <section className="setup-card" aria-labelledby="setup-participants-heading">
-          <div className="setup-card-header">
-            <h2 id="setup-participants-heading">
-              {config.participantMode === 'numbers' ? (
-                <Hash size={19} aria-hidden="true" />
-              ) : (
-                <Users size={19} aria-hidden="true" />
-              )}
-              Participants
-            </h2>
-            <span className="count-badge">{participants.length} Active</span>
-          </div>
-
-          <div className="mode-switcher" style={{ marginBottom: 18 }}>
-            <button
-              type="button"
-              className="mode-tab"
-              aria-pressed={config.participantMode === 'numbers'}
-              onClick={() => update({ participantMode: 'numbers' })}
-            >
-              <Hash size={16} aria-hidden="true" />
-              Numbers
-            </button>
-            <button
-              type="button"
-              className="mode-tab"
-              aria-pressed={config.participantMode === 'names'}
-              onClick={() => update({ participantMode: 'names' })}
-            >
-              <Users size={16} aria-hidden="true" />
-              Names
-            </button>
-          </div>
-
-          {config.participantMode === 'numbers' ? (
-            <>
-              <div className="field-grid">
-                <div className="field">
-                  <label htmlFor="num-start">From Number</label>
-                  <input
-                    id="num-start"
-                    type="number"
-                    className="text-input"
-                    value={config.numberRange.start}
-                    onChange={(e) =>
-                      update({
-                        numberRange: {
-                          ...config.numberRange,
-                          start: Number(e.target.value) || 0,
-                        },
-                      })
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="num-end">To Number</label>
-                  <input
-                    id="num-end"
-                    type="number"
-                    className="text-input"
-                    value={config.numberRange.end}
-                    onChange={(e) =>
-                      update({
-                        numberRange: {
-                          ...config.numberRange,
-                          end: Number(e.target.value) || 0,
-                        },
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              {rangeNumbers.length > 0 && (
-                <>
-                  <p className="helper-note">
-                    Tap any number to temporarily exclude/include it (e.g., if someone is absent):
-                  </p>
-                  <div className="chip-cloud" role="group" aria-label="Toggle numbers">
-                    {rangeNumbers.map((num) => {
-                      const isExcluded = config.numberRange.excluded.includes(num);
-                      return (
-                        <button
-                          key={num}
-                          type="button"
-                          className={`chip-toggle ${isExcluded ? 'excluded' : ''}`}
-                          aria-pressed={!isExcluded}
-                          onClick={() => toggleNumberExcluded(num)}
-                        >
-                          {num}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-
-              <div className="inline-add-row" style={{ marginTop: 18 }}>
-                <label htmlFor="custom-num-input" className="visually-hidden">
-                  Add extra custom number
-                </label>
-                <input
-                  id="custom-num-input"
-                  type="text"
-                  className="text-input"
-                  value={customNumInput}
-                  onChange={(e) => setCustomNumInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addCustomNumber();
-                    }
-                  }}
-                  placeholder="Add extra number (e.g. 99 or A1)"
-                />
-                <button type="button" className="btn-gold" onClick={addCustomNumber}>
-                  <Plus size={16} aria-hidden="true" />
-                  Add Number
-                </button>
-              </div>
-
-              {config.numberRange.customNumbers.length > 0 && (
-                <div className="chip-cloud">
-                  {config.numberRange.customNumbers.map((val) => (
-                    <span key={val} className="name-chip">
-                      {fmt(val)}
-                      <button
-                        type="button"
-                        onClick={() => removeCustomNumber(val)}
-                        aria-label={`Remove ${val}`}
-                      >
-                        <X size={14} aria-hidden="true" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="field">
-                <label htmlFor="bulk-names-textarea">
-                  Participant Names (one per line or comma-separated)
-                </label>
-                <textarea
-                  id="bulk-names-textarea"
-                  className="textarea-input"
-                  value={bulkNamesText}
-                  onChange={(e) => applyBulkNames(e.target.value)}
-                  placeholder={'Grace\nNoah\nHannah\nDavid'}
-                />
-              </div>
-
-              <div className="inline-add-row">
-                <label htmlFor="single-name-input" className="visually-hidden">
-                  Quick add a single name
-                </label>
-                <input
-                  id="single-name-input"
-                  type="text"
-                  className="text-input"
-                  value={singleNameInput}
-                  onChange={(e) => setSingleNameInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addSingleName();
-                    }
-                  }}
-                  placeholder="Quick add a name…"
-                />
-                <button type="button" className="btn-gold" onClick={addSingleName}>
-                  <Plus size={16} aria-hidden="true" />
-                  Add Name
-                </button>
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  onClick={() => applyBulkNames(SAMPLE_NAMES.join('\n'))}
-                >
-                  Load Sample Names
-                </button>
-              </div>
-
-              {config.names.length > 0 && (
-                <div className="chip-cloud">
-                  {config.names.map((name) => (
-                    <span key={name} className="name-chip">
-                      {name}
-                      <button
-                        type="button"
-                        onClick={() => removeName(name)}
-                        aria-label={`Remove ${name}`}
-                      >
-                        <X size={14} aria-hidden="true" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </section>
-
-        {/* Card 3: Cannot Pair Rules */}
+        {/* Card 2: Cannot Pair Rules */}
         <section className="setup-card" aria-labelledby="setup-rules-heading">
           <div className="setup-card-header">
             <h2 id="setup-rules-heading">
@@ -637,6 +344,12 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
               {config.forbiddenRules.length} Rule{config.forbiddenRules.length === 1 ? '' : 's'}
             </span>
           </div>
+
+          {participants.length < 2 && (
+            <p className="helper-note" style={{ marginTop: 0, marginBottom: 14 }}>
+              Add at least 2 {config.participantMode === 'numbers' ? 'numbers' : 'names'} on the main page to create cannot-pair rules.
+            </p>
+          )}
 
           <div className="rule-builder">
             <div className="field">
@@ -904,7 +617,6 @@ export function SetupPage({ config, onChangeConfig, onBack, onToast }: SetupPage
         confirmLabel="Reset Defaults"
         onConfirm={() => {
           onChangeConfig(DEFAULT_CONFIG);
-          setBulkNamesText(DEFAULT_CONFIG.names.join('\n'));
           setConfirmResetOpen(false);
           onToast('Setup restored to defaults.');
         }}
